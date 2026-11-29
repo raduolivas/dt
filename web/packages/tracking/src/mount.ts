@@ -160,6 +160,8 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
     tiles: o.tiles ?? DEFAULT_TILES,
     labels: { home: t('yourAddress', lang) },
     clock: o.clock,
+    // Pixel-art map by default (spike A1 approved): one art pixel = 2 CSS px, the sharpest pixel setting.
+    pixelScale: 2,
   });
   let accentSent: string | null = null;
 
