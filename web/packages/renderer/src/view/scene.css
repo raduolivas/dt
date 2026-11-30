@@ -1,4 +1,4 @@
-.scene-canvas { display: block; width: 100%; height: 100%; outline: none; }
+.scene-canvas, .route-overlay { display: block; width: 100%; height: 100%; outline: none; }
 
 /* floating labels over the 3D scene */
 .scene-label {
