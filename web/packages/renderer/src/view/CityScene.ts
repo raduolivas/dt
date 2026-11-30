@@ -251,7 +251,7 @@ export class CityScene {
       o.setClearColor(0x000000, 0);
       o.shadowMap.enabled = false;
       o.outputColorSpace = THREE.SRGBColorSpace;
-      o.domElement.className = 'scene-canvas route-overlay';
+      o.domElement.className = 'route-overlay'; // not scene-canvas: e2e expects one scene canvas per view
       o.domElement.style.pointerEvents = 'none'; // the map canvas keeps the pointer (drag, pinch)
       container.appendChild(o.domElement);
       this.overlay = o;
