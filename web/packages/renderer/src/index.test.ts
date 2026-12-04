@@ -276,4 +276,33 @@ describe('createRenderer', () => {
     expect(stats[0]).toBeCloseTo(50, 0);
     r.destroy();
   });
+
+  it('reports a user move that pauses courier follow', () => {
+    const onFollowChange = vi.fn();
+    const gl = mockWebGL();
+    const withCourier = {
+      ...snap,
+      status: 'picked_up',
+      courier: {
+        display_name: 'Lucas M.',
+        vehicle: 'bicycle',
+        photo_url: null,
+        position: { lat: 52.3725, lng: 4.892 },
+        heading_deg: 90,
+        speed_kmh: 15,
+        position_at: null,
+        signal: 'live',
+      },
+      version: 2,
+    } as TrackingSnapshot;
+    const r = createRenderer(container(), { reducedMotion: true, onFollowChange }, { webgl: () => gl });
+    r.update(withCourier);
+    r.setFollow(true);
+    // a press on the map canvas, as the user makes it (the fake canvas has no pointer capture)
+    Object.assign(gl.domElement, { setPointerCapture() {}, releasePointerCapture() {}, hasPointerCapture: () => false });
+    gl.domElement.dispatchEvent(new Event('pointerdown'));
+    expect(onFollowChange).toHaveBeenCalledWith(false);
+    expect(onFollowChange).toHaveBeenCalledTimes(1);
+    r.destroy();
+  });
 });
