@@ -2020,6 +2020,7 @@ components:
       - bicycle
       - e_bike
       - scooter
+      - motorcycle
       - car
       - on_foot
     DeliveryEventType:
