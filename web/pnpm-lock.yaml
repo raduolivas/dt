@@ -275,6 +275,9 @@ importers:
       '@types/three':
         specifier: ^0.187.0
         version: 0.187.0
+      happy-dom:
+        specifier: 21.0.4
+        version: 21.0.4
       vite:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.6)

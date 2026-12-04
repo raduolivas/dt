@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { CameraRig, ISO_POLAR } from './camera';
@@ -128,5 +129,43 @@ describe('CameraRig', () => {
     expect(r.controls.enablePan).toBe(false);
     r.setFollow(false, at, 2);
     expect(r.controls.enablePan).toBe(true);
+  });
+
+  it('a press on the map while following pauses following: panning on, the callback once', () => {
+    const r = new CameraRig(document.createElement('div'), motion(false));
+    const at = new THREE.Vector3(10, 0, 5);
+    let ends = 0;
+    r.onFollowEnd = () => ends++;
+    r.setFollow(true, at, 2);
+    expect(r.controls.enablePan).toBe(false);
+    r.controls.domElement!.dispatchEvent(new PointerEvent('pointerdown', { button: 2 }));
+    expect(r.following).toBe(false);
+    expect(r.controls.enablePan).toBe(true);
+    expect(ends).toBe(1);
+    r.controls.domElement!.dispatchEvent(new PointerEvent('pointerdown', { button: 0 }));
+    expect(ends).toBe(1); // already paused: no second call
+  });
+
+  it('2D maps left-drag and one finger to pan; 3D maps them back to rotate', () => {
+    const r = new CameraRig(document.createElement('div'), motion(false));
+    r.setMode('2d');
+    expect(r.controls.mouseButtons.LEFT).toBe(THREE.MOUSE.PAN);
+    expect(r.controls.touches.ONE).toBe(THREE.TOUCH.PAN);
+    r.setMode('3d');
+    expect(r.controls.mouseButtons.LEFT).toBe(THREE.MOUSE.ROTATE);
+    expect(r.controls.touches.ONE).toBe(THREE.TOUCH.ROTATE);
+  });
+
+  it('with motion off, resuming follow after a pause snaps onto the courier in the same frame', () => {
+    const r = new CameraRig(document.createElement('div'), motion(false));
+    const p1 = new THREE.Vector3(10, 0, 5);
+    r.setFollow(true, p1, 2);
+    r.controls.domElement!.dispatchEvent(new PointerEvent('pointerdown', { button: 0 }));
+    expect(r.following).toBe(false);
+    const p2 = new THREE.Vector3(-30, 0, 12);
+    r.setFollow(true, p2, 2);
+    r.frame(1 / 60, p2);
+    expect(r.controls.target.distanceTo(p2)).toBeLessThan(1e-6);
+    expect(r.controls.enablePan).toBe(false);
   });
 });
