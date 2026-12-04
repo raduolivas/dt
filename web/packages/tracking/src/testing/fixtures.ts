@@ -56,7 +56,7 @@ export const live = (s: TrackingSnapshot, branding: Branding | null = null): Vie
 export interface FakeRenderer extends Renderer {
   container: HTMLElement;
   options: RendererOptions;
-  calls: { setMode: string[]; setTheme: string[]; setAccent: (string | null)[]; setInsets: Insets[]; update: TrackingSnapshot[]; overview: number };
+  calls: { setMode: string[]; setTheme: string[]; setAccent: (string | null)[]; setInsets: Insets[]; update: TrackingSnapshot[]; overview: number; setFollow: boolean[] };
   /** Every call in order, by name. */
   log: string[];
   destroyed: boolean;
@@ -78,7 +78,7 @@ export function createRenderer(container: HTMLElement, options: RendererOptions 
   const r: FakeRenderer = {
     container,
     options,
-    calls: { setMode: [], setTheme: [], setAccent: [], setInsets: [], update: [], overview: 0 },
+    calls: { setMode: [], setTheme: [], setAccent: [], setInsets: [], update: [], overview: 0, setFollow: [] },
     log: [],
     destroyed: false,
     update: (s) => void (r.log.push('update'), r.calls.update.push(s)),
@@ -90,7 +90,7 @@ export function createRenderer(container: HTMLElement, options: RendererOptions 
       r.log.push('overview');
       r.calls.overview++;
     },
-    setFollow() {},
+    setFollow: (on) => void r.calls.setFollow.push(on),
     setReducedMotion() {},
     destroy() {
       if (r.destroyed) return;
