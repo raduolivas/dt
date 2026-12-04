@@ -146,6 +146,19 @@ describe('CameraRig', () => {
     expect(ends).toBe(1); // already paused: no second call
   });
 
+  it('a wheel zoom while following pauses following (the controls start event): the callback once', () => {
+    const r = new CameraRig(document.createElement('div'), motion(false));
+    let ends = 0;
+    r.onFollowEnd = () => ends++;
+    r.setFollow(true, new THREE.Vector3(10, 0, 5), 2);
+    r.controls.dispatchEvent({ type: 'start' });
+    expect(r.following).toBe(false);
+    expect(r.controls.enablePan).toBe(true);
+    expect(ends).toBe(1);
+    r.controls.dispatchEvent({ type: 'start' });
+    expect(ends).toBe(1);
+  });
+
   it('2D maps left-drag and one finger to pan; 3D maps them back to rotate', () => {
     const r = new CameraRig(document.createElement('div'), motion(false));
     r.setMode('2d');

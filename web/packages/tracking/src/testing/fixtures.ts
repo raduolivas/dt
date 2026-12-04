@@ -90,7 +90,7 @@ export function createRenderer(container: HTMLElement, options: RendererOptions 
       r.log.push('overview');
       r.calls.overview++;
     },
-    setFollow: (on) => void r.calls.setFollow.push(on),
+    setFollow: (on) => void (r.log.push('setFollow'), r.calls.setFollow.push(on)),
     setReducedMotion() {},
     destroy() {
       if (r.destroyed) return;

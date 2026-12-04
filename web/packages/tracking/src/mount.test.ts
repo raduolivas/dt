@@ -450,4 +450,40 @@ describe('courier follow and map help', () => {
     expect(lastRenderer().calls.setFollow.at(-1)).toBe(false);
     t.destroy();
   });
+
+  it('does not follow a courier without a fix or still pending a signal', () => {
+    const t = mount(el, opts());
+    const btn = q<HTMLButtonElement>('.dt-locate')!;
+    lastViewer().push(live(snapshot({ version: 1, courier: courier({ position: null }) })));
+    expect(btn.hidden).toBe(true);
+    lastViewer().push(live(snapshot({ version: 2, courier: courier({ signal: 'pending' }) })));
+    expect(btn.hidden).toBe(true);
+    expect(lastRenderer().calls.setFollow).not.toContain(true);
+    lastViewer().push(live(snapshot({ version: 3, courier: courier() })));
+    expect(btn.hidden).toBe(false);
+    expect(lastRenderer().calls.setFollow.at(-1)).toBe(true);
+    t.destroy();
+  });
+
+  it('stops following before the renderer draws a snapshot without the courier, so it reframes', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    const r = lastRenderer();
+    r.log.length = 0;
+    lastViewer().push(live(snapshot({ version: 2, status: 'delivered', courier: null })));
+    expect(r.log.indexOf('setFollow')).toBeGreaterThanOrEqual(0);
+    expect(r.log.indexOf('setFollow')).toBeLessThan(r.log.indexOf('update'));
+    t.destroy();
+  });
+
+  it('frames the overview again when the link goes inactive while following', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    const r = lastRenderer();
+    r.log.length = 0;
+    lastViewer().push({ kind: 'inactive', last: snapshot({ version: 1, courier: courier() }) });
+    expect(r.log.indexOf('setFollow')).toBeGreaterThanOrEqual(0);
+    expect(r.log.indexOf('overview')).toBeGreaterThan(r.log.indexOf('setFollow'));
+    t.destroy();
+  });
 });

@@ -373,8 +373,15 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
     // the cards first: their size gives the insets the renderer frames this snapshot with
     render();
     if (s.kind === 'live') {
+      // the renderer's own rule for a courier that is drawn
+      const c = s.snapshot.courier;
+      courierOnMap = c != null && c.position != null && c.signal !== 'pending' && !isFinal(s.snapshot.status);
+      if (!courierOnMap && followOn) {
+        // before the update: the renderer reframes (a status change) only when the camera is not following
+        followOn = false;
+        renderer.setFollow(false);
+      }
       renderer.update(s.snapshot);
-      courierOnMap = s.snapshot.courier != null;
       if (s.snapshot.delivery_id !== lastDelivery) {
         lastDelivery = s.snapshot.delivery_id;
         followPaused = false;
@@ -382,9 +389,6 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
       if (courierOnMap && !followPaused) {
         followOn = true;
         renderer.setFollow(true);
-      } else if (!courierOnMap && followOn) {
-        followOn = false;
-        renderer.setFollow(false);
       }
       syncLocate();
     }
@@ -399,6 +403,7 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
       if (followOn) {
         followOn = false;
         renderer.setFollow(false);
+        renderer.overview(); // nothing follows any more: show the whole order, not the courier's last spot
       }
       syncLocate();
     }

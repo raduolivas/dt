@@ -1052,6 +1052,8 @@ export class CityScene {
         this.rig.startIntro();
       } else if (!this.rig.following) {
         this.frameAll(false, this.snap?.status === 'delivered');
+      } else {
+        this.rig.startIntro(); // following: the intro is skipped but used up, or later reframes would stay blocked
       }
       if (this.snap) this.updateRoutes(this.snap);
     }).catch((err) => console.warn('tiles:', err));
