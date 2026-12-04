@@ -393,7 +393,15 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
       o.onReady?.();
     }
     if (s.kind === 'live') emitFor(s.snapshot);
-    else if (s.kind === 'inactive') showInactive(s.last);
+    else if (s.kind === 'inactive') {
+      showInactive(s.last);
+      courierOnMap = false;
+      if (followOn) {
+        followOn = false;
+        renderer.setFollow(false);
+      }
+      syncLocate();
+    }
   };
 
   const onError = (e: { code: string; detail?: string }) => {

@@ -441,4 +441,13 @@ describe('courier follow and map help', () => {
     expect(q<HTMLButtonElement>('.dt-locate')!.getAttribute('aria-pressed')).toBe('true');
     t.destroy();
   });
+
+  it('hides the locate button and stops following when the link goes inactive', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    lastViewer().push({ kind: 'inactive', last: snapshot({ version: 1, courier: courier() }) });
+    expect(q<HTMLButtonElement>('.dt-locate')!.hidden).toBe(true);
+    expect(lastRenderer().calls.setFollow.at(-1)).toBe(false);
+    t.destroy();
+  });
 });
