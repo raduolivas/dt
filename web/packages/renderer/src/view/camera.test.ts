@@ -168,4 +168,25 @@ describe('CameraRig', () => {
     expect(r.controls.target.distanceTo(p2)).toBeLessThan(1e-6);
     expect(r.controls.enablePan).toBe(false);
   });
+
+  it('a rig built in 2D already pans on left-drag and one finger; built in 3D it rotates', () => {
+    const a = new CameraRig(document.createElement('div'), motion(false), '2d');
+    expect(a.controls.mouseButtons.LEFT).toBe(THREE.MOUSE.PAN);
+    expect(a.controls.touches.ONE).toBe(THREE.TOUCH.PAN);
+    const b = new CameraRig(document.createElement('div'), motion(false), '3d');
+    expect(b.controls.mouseButtons.LEFT).toBe(THREE.MOUSE.ROTATE);
+    expect(b.controls.touches.ONE).toBe(THREE.TOUCH.ROTATE);
+  });
+
+  it('after dispose, a press no longer ends following', () => {
+    const el = document.createElement('div');
+    const r = new CameraRig(el, motion(false));
+    let ends = 0;
+    r.onFollowEnd = () => ends++;
+    r.setFollow(true, new THREE.Vector3(1, 0, 1), 2);
+    r.dispose();
+    el.dispatchEvent(new PointerEvent('pointerdown', { button: 0 }));
+    expect(r.following).toBe(true);
+    expect(ends).toBe(0);
+  });
 });

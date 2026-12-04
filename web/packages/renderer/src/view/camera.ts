@@ -79,6 +79,7 @@ export class CameraRig {
       }
     });
     this.view = mode;
+    this.mapDrag(mode);
     this.limit(mode);
     if (mode === '2d') this.setPolar(TOP_POLAR);
   }
@@ -121,8 +122,7 @@ export class CameraRig {
     this.view = m;
     this.tilt = m === '2d' ? TOP_POLAR : ISO_POLAR;
     // 2D: left-drag and one finger pan; 3D: they rotate
-    this.controls.mouseButtons.LEFT = m === '2d' ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
-    this.controls.touches.ONE = m === '2d' ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+    this.mapDrag(m);
     // while it tilts, the orbit limits must not hold it back; rotation stays off until the 3D view is back
     this.controls.enableRotate = false;
     this.controls.minPolarAngle = 0;
@@ -244,6 +244,7 @@ export class CameraRig {
   }
 
   dispose(): void {
+    this.controls.domElement?.removeEventListener('pointerdown', this.onPress, { capture: true });
     this.controls.dispose();
   }
 
@@ -273,6 +274,12 @@ export class CameraRig {
     this.setPolar(this.tilt);
     this.tilt = null;
     this.limit(this.view);
+  }
+
+  /** 2D: left-drag and one finger pan; 3D: they rotate. */
+  private mapDrag(m: CameraMode) {
+    this.controls.mouseButtons.LEFT = m === '2d' ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+    this.controls.touches.ONE = m === '2d' ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
   }
 
   /** The orbit limits of a view: 3D the prototype's; 2D held straight down, no rotation (zoom stays). */
