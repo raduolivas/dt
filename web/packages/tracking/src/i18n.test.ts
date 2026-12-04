@@ -23,6 +23,14 @@ describe('copy tables', () => {
     }
   });
 
+  it('has the map-control copy in both languages', () => {
+    for (const lang of ['en', 'nl'] as const) {
+      expect(t('locateCourier', lang)).not.toBe('');
+      expect(t('helpFollow', lang)).not.toBe('');
+    }
+    expect(t('locateCourier', 'nl')).toBe('Toon bezorger');
+  });
+
   it('keeps the exact English customer copy', () => {
     expect(t('updatingLocation', 'en')).toBe('Updating courier location…');
     expect(t('locatingCourier', 'en')).toBe('Locating courier…');
