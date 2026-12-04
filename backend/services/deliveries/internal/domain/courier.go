@@ -7,12 +7,12 @@ type Vehicle string
 
 // Vehicles.
 const (
-	VehicleBicycle Vehicle = "bicycle"
-	VehicleEBike   Vehicle = "e_bike"
-	VehicleScooter Vehicle = "scooter"
+	VehicleBicycle    Vehicle = "bicycle"
+	VehicleEBike      Vehicle = "e_bike"
+	VehicleScooter    Vehicle = "scooter"
 	VehicleMotorcycle Vehicle = "motorcycle"
-	VehicleCar     Vehicle = "car"
-	VehicleOnFoot  Vehicle = "on_foot"
+	VehicleCar        Vehicle = "car"
+	VehicleOnFoot     Vehicle = "on_foot"
 )
 
 func (v Vehicle) valid() bool {
