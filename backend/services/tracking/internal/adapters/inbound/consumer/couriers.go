@@ -8,7 +8,7 @@ import (
 	"github.com/raduolivas/dt/backend/services/tracking/internal/domain"
 )
 
-var vehicles = map[string]bool{"bicycle": true, "e_bike": true, "scooter": true, "car": true, "on_foot": true}
+var vehicles = map[string]bool{"bicycle": true, "e_bike": true, "scooter": true, "motorcycle": true, "car": true, "on_foot": true}
 
 func courierAssigned(ctx context.Context, svc *app.Service, p app.Projection, sc app.Scope, v uint64, env *eventsv1.Envelope) error {
 	var ev eventsv1.CourierAssigned

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Vehicle } from '@dt/contract';
 import { makeCourierModel } from './vehicles';
 
-const VEHICLES: Vehicle[] = ['bicycle', 'e_bike', 'scooter', 'car', 'on_foot'];
+const VEHICLES: Vehicle[] = ['bicycle', 'e_bike', 'scooter', 'motorcycle', 'car', 'on_foot'];
 
 function meshes(root: THREE.Object3D): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];

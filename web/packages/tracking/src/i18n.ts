@@ -52,6 +52,7 @@ const en = {
   v_bicycle: 'By bike',
   v_e_bike: 'By e-bike',
   v_scooter: 'By scooter',
+  v_motorcycle: 'By motorcycle',
   v_car: 'By car',
   v_on_foot: 'On foot',
 
@@ -113,6 +114,7 @@ const nl: Record<CopyKey, string> = {
   v_bicycle: 'Op de fiets',
   v_e_bike: 'Op de e-bike',
   v_scooter: 'Op de scooter',
+  v_motorcycle: 'Op de motor',
   v_car: 'Met de auto',
   v_on_foot: 'Te voet',
 

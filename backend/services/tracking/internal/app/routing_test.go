@@ -165,7 +165,7 @@ func TestEtaRecomputeThrottled(t *testing.T) {
 }
 
 func TestRouteProfiles(t *testing.T) {
-	for v, want := range map[string]string{"car": "car", "scooter": "car", "bicycle": "bike", "e_bike": "bike", "on_foot": "bike", "": "bike"} {
+	for v, want := range map[string]string{"car": "car", "scooter": "car", "motorcycle": "car", "bicycle": "bike", "e_bike": "bike", "on_foot": "bike", "": "bike"} {
 		if got := profileFor(&domain.Courier{Vehicle: v}); got != want {
 			t.Errorf("profile(%q) = %q want %q", v, got, want)
 		}

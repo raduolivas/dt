@@ -76,6 +76,7 @@ const VEHICLE_ICONS: Record<Vehicle, string> = {
   bicycle: svg('<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17l4-8h5.5l3.5 8M9.5 9L8 6H6M12.5 13H9"/>'),
   e_bike: svg('<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17l4-8h5.5l3.5 8M9.5 9L8 6H6"/><path d="M13 10.5l-2 3h3l-2 3"/>'),
   scooter: svg('<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 18h7M15 5h2.5l2 10.5M4 14h8l2 4M4 14l1-3h5"/>'),
+  motorcycle: svg('<circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17l3-6h6l2 3h3M9 11l2 6M11 8h3"/>'),
   car: svg('<path d="M3 16v-4l2-5h14l2 5v4z"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M3 12h18"/>'),
   on_foot: svg('<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6-3-3 1-4 4 2 2 3M9 8l-3 4M12 15l3 6"/>'),
 };

@@ -170,11 +170,12 @@ modeButtons.forEach((b) =>
     refresh();
   }),
 );
-// --- vehicle (?vehicle=bicycle|e_bike|scooter|car|on_foot) -------------------
+// --- vehicle (?vehicle=bicycle|e_bike|scooter|motorcycle|car|on_foot) -------------------
 const VEHICLES: Record<Vehicle, { label: string; kmh: number }> = {
   bicycle: { label: 'Bicycle courier', kmh: 18 },
   e_bike: { label: 'E-bike courier', kmh: 24 },
   scooter: { label: 'Scooter courier', kmh: 32 },
+  motorcycle: { label: 'Motorcycle courier', kmh: 35 },
   car: { label: 'Car courier', kmh: 30 },
   on_foot: { label: 'Courier on foot', kmh: 5 },
 };

@@ -29,7 +29,7 @@ const (
 func profileFor(c *domain.Courier) string {
 	if c != nil {
 		switch c.Vehicle {
-		case "car", "scooter":
+		case "car", "scooter", "motorcycle":
 			return profileCar
 		}
 	}
@@ -44,6 +44,8 @@ func typicalKmh(c *domain.Courier) float64 {
 			return 30
 		case "scooter":
 			return 25
+		case "motorcycle":
+			return 35
 		case "e_bike":
 			return 18
 		case "on_foot":
