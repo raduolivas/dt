@@ -44,6 +44,8 @@ export interface RendererOptions {
   onFrameStats?: (s: { fps: number; drawCalls: number }) => void;
   /** The first tiles of a delivery are on screen: bytes fetched, time since the delivery started, tile count. */
   onTiles?: (s: { bytes: number; ms: number; tiles: number }) => void;
+  /** A user move paused courier follow. */
+  onFollowChange?: (following: boolean) => void;
 }
 
 export interface Renderer {
@@ -136,6 +138,7 @@ export function createRenderer(container: HTMLElement, o: RendererOptions = {}, 
         clock: o.clock,
         webgl: deps.webgl,
         reducedMotion: o.reducedMotion ?? media?.matches ?? false,
+        onFollowChange: o.onFollowChange,
         onTiles: (t) => {
           tilesOnScreen = true;
           if (tilesTimer !== null) clearTimeout(tilesTimer);

@@ -42,6 +42,8 @@ export class CameraRig {
   /** Yaw (rad) the intro still has to turn; 0 when done. */
   private introLeft = 0;
   private follow = false;
+  /** Set by the scene: called once when a user move ends following. */
+  onFollowEnd: (() => void) | null = null;
   /** The user moved the camera (orbit, pan or zoom) since it was last framed. */
   private moved = false;
   private view: CameraMode;
@@ -64,15 +66,36 @@ export class CameraRig {
     c.maxZoom = MAX_ZOOM;
     c.rotateSpeed = 0.6;
     c.enablePan = true; // the prototype: no pan while following
+    // capture phase: OrbitControls fires `start` only when a press starts an action, and with panning off
+    // while following a right-drag starts none
+    c.domElement?.addEventListener('pointerdown', this.onPress, { capture: true });
     c.addEventListener('start', () => {
       // the user takes the camera: glides and the intro stop where they are
-      this.goal = null;
-      this.introLeft = 0;
-      this.moved = true;
+      if (this.follow) this.pause();
+      else {
+        this.goal = null;
+        this.introLeft = 0;
+        this.moved = true;
+      }
     });
     this.view = mode;
+    this.mapDrag(mode);
     this.limit(mode);
     if (mode === '2d') this.setPolar(TOP_POLAR);
+  }
+
+  private readonly onPress = () => {
+    if (this.follow) this.pause();
+  };
+
+  /** A user move ends following: the camera is theirs (panning on) and the scene is told. */
+  private pause(): void {
+    this.follow = false;
+    this.controls.enablePan = true;
+    this.goal = null;
+    this.introLeft = 0;
+    this.moved = true;
+    this.onFollowEnd?.();
   }
 
   get mode(): CameraMode {
@@ -98,6 +121,8 @@ export class CameraRig {
     if (m === this.view) return;
     this.view = m;
     this.tilt = m === '2d' ? TOP_POLAR : ISO_POLAR;
+    // 2D: left-drag and one finger pan; 3D: they rotate
+    this.mapDrag(m);
     // while it tilts, the orbit limits must not hold it back; rotation stays off until the 3D view is back
     this.controls.enableRotate = false;
     this.controls.minPolarAngle = 0;
@@ -219,6 +244,7 @@ export class CameraRig {
   }
 
   dispose(): void {
+    this.controls.domElement?.removeEventListener('pointerdown', this.onPress, { capture: true });
     this.controls.dispose();
   }
 
@@ -248,6 +274,12 @@ export class CameraRig {
     this.setPolar(this.tilt);
     this.tilt = null;
     this.limit(this.view);
+  }
+
+  /** 2D: left-drag and one finger pan; 3D: they rotate. */
+  private mapDrag(m: CameraMode) {
+    this.controls.mouseButtons.LEFT = m === '2d' ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+    this.controls.touches.ONE = m === '2d' ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
   }
 
   /** The orbit limits of a view: 3D the prototype's; 2D held straight down, no rotation (zoom stays). */

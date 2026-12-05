@@ -43,8 +43,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
   min-width: 44px; height: 44px; padding: 0 12px; border-radius: 14px;
   font-weight: 800; font-size: 13px; letter-spacing: 0.02em;
 }
-.dt-mode:hover { color: var(--accent); }
-.dt-mode:focus-visible, .dt-handle:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.dt-locate, .dt-help {
+  position: absolute; z-index: 3; right: max(var(--g), env(safe-area-inset-right));
+  min-width: 44px; height: 44px; padding: 0 12px; border-radius: 14px; font-weight: 600; font-size: 13px;
+  background: var(--card); border: 1px solid var(--edge); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.dt-locate { top: calc(max(var(--g), env(safe-area-inset-top)) + 52px); }
+.dt-help { top: calc(max(var(--g), env(safe-area-inset-top)) + 104px); font-weight: 800; }
+.dt-locate[data-paused='true'] { background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.dt-help-card {
+  position: absolute; z-index: 3; right: max(var(--g), env(safe-area-inset-right));
+  top: calc(max(var(--g), env(safe-area-inset-top)) + 156px); max-width: min(300px, 80vw); padding: 14px 16px;
+  border-radius: var(--r); background: var(--card); border: 1px solid var(--edge); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.dt-help-card ul { margin: 0 0 10px; padding-left: 18px; }
+.dt-help-card li + li { margin-top: 6px; }
+.dt-help-close { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: transparent; }
+.dt-mode:hover, .dt-locate:hover, .dt-help:hover { color: var(--accent); }
+.dt-locate[data-paused='true']:hover { color: var(--on-accent); }
+.dt-mode:focus-visible, .dt-locate:focus-visible, .dt-help:focus-visible, .dt-help-close:focus-visible, .dt-handle:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* the panel: bottom sheet, one line, or side panel */
 .dt-panel {
