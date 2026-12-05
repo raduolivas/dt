@@ -396,6 +396,17 @@ func TestEraseRequiresFinalAndIsIdempotent(t *testing.T) {
 	}
 }
 
+func TestNewCourierAcceptsMotorcycle(t *testing.T) {
+	in := CourierInput{ExternalID: "c-2", DisplayName: "Ana", Vehicle: VehicleMotorcycle}
+	c, err := NewCourier("cou_2", in, t0)
+	if err != nil {
+		t.Fatalf("motorcycle rejected: %v", err)
+	}
+	if c.Vehicle != VehicleMotorcycle {
+		t.Fatalf("vehicle = %q", c.Vehicle)
+	}
+}
+
 func TestNewCourier(t *testing.T) {
 	in := CourierInput{ExternalID: "c-1", DisplayName: "Rui", PhotoURL: "https://cdn.example.com/rui.jpg", Vehicle: VehicleEBike}
 	c, err := NewCourier("cou_1", in, t0)

@@ -369,3 +369,121 @@ describe('destroy', () => {
     expect(onStatusChange).not.toHaveBeenCalled();
   });
 });
+
+describe('courier follow and map help', () => {
+  it('shows the locate button only when the courier is on the map, and follows it', () => {
+    const t = mount(el, opts());
+    const btn = q<HTMLButtonElement>('.dt-locate')!;
+    expect(btn.hidden).toBe(true);
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    expect(btn.hidden).toBe(false);
+    expect(lastRenderer().calls.setFollow).toEqual([true]);
+    t.destroy();
+  });
+
+  it('does not follow without a courier', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: null })));
+    expect(lastRenderer().calls.setFollow).not.toContain(true);
+    t.destroy();
+  });
+
+  it('a user move pauses follow; the locate button resumes it', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    lastRenderer().options.onFollowChange!(false);
+    const btn = q<HTMLButtonElement>('.dt-locate')!;
+    expect(btn.getAttribute('data-paused')).toBe('true');
+    expect(btn.getAttribute('aria-pressed')).toBe('false');
+    btn.click();
+    expect(lastRenderer().calls.setFollow.at(-1)).toBe(true);
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    t.destroy();
+  });
+
+  it('a new delivery follows again after a pause', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, delivery_id: 'del_1', courier: courier() })));
+    lastRenderer().options.onFollowChange!(false);
+    lastViewer().push(live(snapshot({ version: 2, delivery_id: 'del_2', courier: courier() })));
+    expect(lastRenderer().calls.setFollow.at(-1)).toBe(true);
+    t.destroy();
+  });
+
+  it('the help card explains the controls for the current mode and closes on Escape', () => {
+    const t = mount(el, opts());
+    const help = q<HTMLButtonElement>('.dt-help')!;
+    help.click();
+    const card = q<HTMLElement>('.dt-help-card')!;
+    expect(card.hidden).toBe(false);
+    expect(card.textContent).toContain('Drag to turn the map');
+    t.setMode('2d');
+    expect(card.textContent).toContain('Drag to move the map');
+    shadow().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(card.hidden).toBe(true);
+    t.destroy();
+  });
+
+  it('stops following when the courier leaves the map, and hides the locate button', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    lastViewer().push(live(snapshot({ version: 2, courier: null })));
+    expect(lastRenderer().calls.setFollow).toEqual([true, false]);
+    expect(q<HTMLButtonElement>('.dt-locate')!.hidden).toBe(true);
+    t.destroy();
+  });
+
+  it('opening the help card does not pause following', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    q<HTMLButtonElement>('.dt-help')!.click();
+    expect(lastRenderer().calls.setFollow).not.toContain(false);
+    expect(q<HTMLButtonElement>('.dt-locate')!.getAttribute('aria-pressed')).toBe('true');
+    t.destroy();
+  });
+
+  it('hides the locate button and stops following when the link goes inactive', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    lastViewer().push({ kind: 'inactive', last: snapshot({ version: 1, courier: courier() }) });
+    expect(q<HTMLButtonElement>('.dt-locate')!.hidden).toBe(true);
+    expect(lastRenderer().calls.setFollow.at(-1)).toBe(false);
+    t.destroy();
+  });
+
+  it('does not follow a courier without a fix or still pending a signal', () => {
+    const t = mount(el, opts());
+    const btn = q<HTMLButtonElement>('.dt-locate')!;
+    lastViewer().push(live(snapshot({ version: 1, courier: courier({ position: null }) })));
+    expect(btn.hidden).toBe(true);
+    lastViewer().push(live(snapshot({ version: 2, courier: courier({ signal: 'pending' }) })));
+    expect(btn.hidden).toBe(true);
+    expect(lastRenderer().calls.setFollow).not.toContain(true);
+    lastViewer().push(live(snapshot({ version: 3, courier: courier() })));
+    expect(btn.hidden).toBe(false);
+    expect(lastRenderer().calls.setFollow.at(-1)).toBe(true);
+    t.destroy();
+  });
+
+  it('stops following before the renderer draws a snapshot without the courier, so it reframes', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    const r = lastRenderer();
+    r.log.length = 0;
+    lastViewer().push(live(snapshot({ version: 2, status: 'delivered', courier: null })));
+    expect(r.log.indexOf('setFollow')).toBeGreaterThanOrEqual(0);
+    expect(r.log.indexOf('setFollow')).toBeLessThan(r.log.indexOf('update'));
+    t.destroy();
+  });
+
+  it('frames the overview again when the link goes inactive while following', () => {
+    const t = mount(el, opts());
+    lastViewer().push(live(snapshot({ version: 1, courier: courier() })));
+    const r = lastRenderer();
+    r.log.length = 0;
+    lastViewer().push({ kind: 'inactive', last: snapshot({ version: 1, courier: courier() }) });
+    expect(r.log.indexOf('setFollow')).toBeGreaterThanOrEqual(0);
+    expect(r.log.indexOf('overview')).toBeGreaterThan(r.log.indexOf('setFollow'));
+    t.destroy();
+  });
+});

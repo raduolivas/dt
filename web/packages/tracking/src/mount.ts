@@ -98,6 +98,29 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
   const modeBtn = document.createElement('button');
   modeBtn.type = 'button';
   modeBtn.className = 'dt-mode';
+  const locateBtn = document.createElement('button');
+  locateBtn.type = 'button';
+  locateBtn.className = 'dt-locate';
+  locateBtn.hidden = true;
+  const helpBtn = document.createElement('button');
+  helpBtn.type = 'button';
+  helpBtn.className = 'dt-help';
+  helpBtn.textContent = '?';
+  helpBtn.setAttribute('aria-label', t('mapHelp', lang));
+  helpBtn.title = t('mapHelp', lang);
+  helpBtn.setAttribute('aria-expanded', 'false');
+  const helpCard = document.createElement('section');
+  helpCard.className = 'dt-help-card';
+  helpCard.hidden = true;
+  helpCard.setAttribute('aria-label', t('mapHelp', lang));
+  const helpList = document.createElement('ul');
+  const helpLines = [0, 1, 2, 3].map(() => document.createElement('li'));
+  helpList.append(...helpLines);
+  const helpClose = document.createElement('button');
+  helpClose.type = 'button';
+  helpClose.className = 'dt-help-close';
+  helpClose.textContent = t('closeHelp', lang);
+  helpCard.append(helpList, helpClose);
   const panel = document.createElement('section');
   panel.className = 'dt-panel';
   const handle = document.createElement('button');
@@ -118,7 +141,7 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
   const announcer = document.createElement('p');
   announcer.className = 'dt-sr';
   announcer.setAttribute('aria-live', 'polite');
-  rootEl.append(mapEl, modeBtn, panel, announcer);
+  rootEl.append(mapEl, modeBtn, locateBtn, helpBtn, helpCard, panel, announcer);
   root.append(style, rootEl);
 
   // ---- theme ----
@@ -154,12 +177,33 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
   scheme?.addEventListener('change', onScheme);
 
   // ---- renderer ----
+  let courierOnMap = false;
+  let followPaused = false;
+  let helpOpen = false;
+  let lastDelivery: string | null = null;
+  let followOn = false;
+  const syncLocate = () => {
+    locateBtn.hidden = !courierOnMap;
+    const following = courierOnMap && !followPaused;
+    const text = t(following ? 'followingCourier' : 'locateCourier', lang);
+    locateBtn.textContent = text;
+    locateBtn.title = text;
+    locateBtn.setAttribute('aria-pressed', String(following));
+    if (following) locateBtn.removeAttribute('data-paused');
+    else locateBtn.setAttribute('data-paused', 'true');
+  };
   const renderer = createRenderer(mapEl, {
     mode,
     theme,
     tiles: o.tiles ?? DEFAULT_TILES,
     labels: { home: t('yourAddress', lang) },
     clock: o.clock,
+    onFollowChange: (following) => {
+      if (!following) {
+        followPaused = true;
+        syncLocate();
+      }
+    },
     // Pixel-art map by default (spike A1 approved): one art pixel = 2 CSS px, the sharpest pixel setting.
     pixelScale: 2,
   });
@@ -170,6 +214,11 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
     modeBtn.textContent = other.toUpperCase();
     modeBtn.setAttribute('aria-label', t(other === '2d' ? 'show2d' : 'show3d', lang));
     modeBtn.title = modeBtn.getAttribute('aria-label')!;
+    const k = mode === '3d' ? '3d' : '2d';
+    helpLines[0]!.textContent = t(k === '3d' ? 'helpDrag3d' : 'helpDrag2d', lang);
+    helpLines[1]!.textContent = t(k === '3d' ? 'helpMouse3d' : 'helpMouse2d', lang);
+    helpLines[2]!.textContent = t(k === '3d' ? 'helpTouch3d' : 'helpTouch2d', lang);
+    helpLines[3]!.textContent = t('helpFollow', lang);
   };
   const setMode = (m: Mode) => {
     if (!alive || (m !== '3d' && m !== '2d')) return;
@@ -180,6 +229,31 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
   const onModeClick = () => setMode(mode === '3d' ? '2d' : '3d');
   modeBtn.addEventListener('click', onModeClick);
   showMode();
+  syncLocate();
+
+  const setHelp = (open: boolean) => {
+    helpOpen = open;
+    helpCard.hidden = !open;
+    helpBtn.setAttribute('aria-expanded', String(open));
+  };
+  const onHelp = () => setHelp(!helpOpen);
+  const onHelpClose = () => {
+    setHelp(false);
+    helpBtn.focus();
+  };
+  const onKey = (e: Event) => {
+    if ((e as KeyboardEvent).key === 'Escape' && helpOpen) onHelpClose();
+  };
+  const onLocate = () => {
+    followPaused = false;
+    followOn = true;
+    renderer.setFollow(true);
+    syncLocate();
+  };
+  helpBtn.addEventListener('click', onHelp);
+  helpClose.addEventListener('click', onHelpClose);
+  locateBtn.addEventListener('click', onLocate);
+  root.addEventListener('keydown', onKey);
 
   // ---- layout ----
   const box = (e: HTMLElement): Rect | null => {
@@ -298,13 +372,41 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
     }
     // the cards first: their size gives the insets the renderer frames this snapshot with
     render();
-    if (s.kind === 'live') renderer.update(s.snapshot);
+    if (s.kind === 'live') {
+      // the renderer's own rule for a courier that is drawn
+      const c = s.snapshot.courier;
+      courierOnMap = c != null && c.position != null && c.signal !== 'pending' && !isFinal(s.snapshot.status);
+      if (!courierOnMap && followOn) {
+        // before the update: the renderer reframes (a status change) only when the camera is not following
+        followOn = false;
+        renderer.setFollow(false);
+      }
+      renderer.update(s.snapshot);
+      if (s.snapshot.delivery_id !== lastDelivery) {
+        lastDelivery = s.snapshot.delivery_id;
+        followPaused = false;
+      }
+      if (courierOnMap && !followPaused) {
+        followOn = true;
+        renderer.setFollow(true);
+      }
+      syncLocate();
+    }
     if (!ready && (s.kind === 'live' || s.kind === 'inactive')) {
       ready = true;
       o.onReady?.();
     }
     if (s.kind === 'live') emitFor(s.snapshot);
-    else if (s.kind === 'inactive') showInactive(s.last);
+    else if (s.kind === 'inactive') {
+      showInactive(s.last);
+      courierOnMap = false;
+      if (followOn) {
+        followOn = false;
+        renderer.setFollow(false);
+        renderer.overview(); // nothing follows any more: show the whole order, not the courier's last spot
+      }
+      syncLocate();
+    }
   };
 
   const onError = (e: { code: string; detail?: string }) => {
@@ -341,6 +443,10 @@ export function createTracking(root: ShadowRoot, o: MountOptions): Tracking {
       scheme?.removeEventListener('change', onScheme);
       modeBtn.removeEventListener('click', onModeClick);
       handle.removeEventListener('click', onHandle);
+      helpBtn.removeEventListener('click', onHelp);
+      helpClose.removeEventListener('click', onHelpClose);
+      locateBtn.removeEventListener('click', onLocate);
+      root.removeEventListener('keydown', onKey);
       observer?.disconnect();
       renderer.destroy();
       root.replaceChildren();

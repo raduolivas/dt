@@ -7,16 +7,17 @@ type Vehicle string
 
 // Vehicles.
 const (
-	VehicleBicycle Vehicle = "bicycle"
-	VehicleEBike   Vehicle = "e_bike"
-	VehicleScooter Vehicle = "scooter"
-	VehicleCar     Vehicle = "car"
-	VehicleOnFoot  Vehicle = "on_foot"
+	VehicleBicycle    Vehicle = "bicycle"
+	VehicleEBike      Vehicle = "e_bike"
+	VehicleScooter    Vehicle = "scooter"
+	VehicleMotorcycle Vehicle = "motorcycle"
+	VehicleCar        Vehicle = "car"
+	VehicleOnFoot     Vehicle = "on_foot"
 )
 
 func (v Vehicle) valid() bool {
 	switch v {
-	case VehicleBicycle, VehicleEBike, VehicleScooter, VehicleCar, VehicleOnFoot:
+	case VehicleBicycle, VehicleEBike, VehicleScooter, VehicleMotorcycle, VehicleCar, VehicleOnFoot:
 		return true
 	}
 	return false
@@ -56,7 +57,7 @@ func NewCourier(id string, in CourierInput, now time.Time) (Courier, error) {
 		return Courier{}, err
 	}
 	if !in.Vehicle.valid() {
-		return Courier{}, invalid("vehicle", "invalid", "must be bicycle, e_bike, scooter, car or on_foot")
+		return Courier{}, invalid("vehicle", "invalid", "must be bicycle, e_bike, scooter, motorcycle, car or on_foot")
 	}
 	return Courier{
 		ID: id, ExternalID: in.ExternalID, DisplayName: in.DisplayName, PhotoURL: in.PhotoURL,

@@ -52,6 +52,7 @@ const en = {
   v_bicycle: 'By bike',
   v_e_bike: 'By e-bike',
   v_scooter: 'By scooter',
+  v_motorcycle: 'By motorcycle',
   v_car: 'By car',
   v_on_foot: 'On foot',
 
@@ -62,6 +63,18 @@ const en = {
   show3d: 'Show the map in 3D',
   showDetails: 'Show details',
   hideDetails: 'Hide details',
+
+  locateCourier: 'Locate courier',
+  followingCourier: 'Following courier',
+  mapHelp: 'How to move the map',
+  helpDrag3d: 'Drag to turn the map',
+  helpDrag2d: 'Drag to move the map',
+  helpMouse3d: 'Right-drag to move · scroll to zoom',
+  helpMouse2d: 'Scroll or pinch to zoom',
+  helpTouch3d: 'One finger turns · two fingers move and pinch to zoom',
+  helpTouch2d: 'One finger moves · two fingers pinch to zoom',
+  helpFollow: 'Moving the map stops following the courier. Locate courier brings it back.',
+  closeHelp: 'Close',
 };
 
 export type CopyKey = keyof typeof en;
@@ -113,6 +126,7 @@ const nl: Record<CopyKey, string> = {
   v_bicycle: 'Op de fiets',
   v_e_bike: 'Op de e-bike',
   v_scooter: 'Op de scooter',
+  v_motorcycle: 'Op de motor',
   v_car: 'Met de auto',
   v_on_foot: 'Te voet',
 
@@ -123,6 +137,18 @@ const nl: Record<CopyKey, string> = {
   show3d: 'Toon de kaart in 3D',
   showDetails: 'Details tonen',
   hideDetails: 'Details verbergen',
+
+  locateCourier: 'Toon bezorger',
+  followingCourier: 'Volgt de bezorger',
+  mapHelp: 'Kaart verplaatsen',
+  helpDrag3d: 'Sleep om de kaart te draaien',
+  helpDrag2d: 'Sleep om de kaart te verplaatsen',
+  helpMouse3d: 'Rechtermuisknop slepen om te verplaatsen · scrollen om te zoomen',
+  helpMouse2d: 'Scrollen of knijpen om te zoomen',
+  helpTouch3d: 'Eén vinger draait · twee vingers verplaatsen en knijpen om te zoomen',
+  helpTouch2d: 'Eén vinger verplaatst · twee vingers knijpen om te zoomen',
+  helpFollow: 'Als je de kaart verplaatst, volgt hij de bezorger niet meer. Met "Toon bezorger" volg je hem weer.',
+  closeHelp: 'Sluiten',
 };
 
 export const COPY: Record<Lang, Record<CopyKey, string>> = { en, nl };

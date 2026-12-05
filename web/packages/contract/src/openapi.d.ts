@@ -640,7 +640,7 @@ export interface components {
          */
         PickupPolicy: "any" | "courier" | "store" | "courier_and_store";
         /** @enum {string} */
-        Vehicle: "bicycle" | "e_bike" | "scooter" | "car" | "on_foot";
+        Vehicle: "bicycle" | "e_bike" | "scooter" | "motorcycle" | "car" | "on_foot";
         /** @enum {string} */
         DeliveryEventType: "at_pickup" | "pickup_confirmed" | "arriving" | "delivered" | "failed";
         /** @enum {string} */

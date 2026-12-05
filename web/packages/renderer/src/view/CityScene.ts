@@ -93,6 +93,8 @@ export interface CitySceneOptions {
   /** Injected tile builder (tests); default: the inline worker pool. */
   builder?: TileBuilder;
   onTiles?: (s: { bytes: number; ms: number; tiles: number }) => void;
+  /** A user move paused courier follow. */
+  onFollowChange?: (following: boolean) => void;
   /** Milliseconds; the courier's glide and dead reckoning run on it. */
   clock?: () => number;
   /** No camera moves, bounces, sway, shimmer or pulses (the courier still moves). */
@@ -163,6 +165,7 @@ export class CityScene {
   private lazyClock = 0;
   private theme: TileTheme;
   private readonly onTiles?: CitySceneOptions['onTiles'];
+  private readonly onFollowChange?: CitySceneOptions['onFollowChange'];
 
   private projection: GeoProjection = gridProjection;
   private roadTop = GRID_ROAD_TOP;
@@ -220,6 +223,7 @@ export class CityScene {
     this.ownsBuilder = !opts.builder;
     this.builder = opts.builder ?? null;
     this.onTiles = opts.onTiles;
+    this.onFollowChange = opts.onFollowChange;
     this.onContext = opts.onContext;
     this.homeLabel = opts.labels?.home || HOME_LABEL;
     if (this.tileSpec) {
@@ -276,6 +280,7 @@ export class CityScene {
       { glide: () => this.effects.isEnabled('reframeGlide'), intro: () => this.effects.isEnabled('cameraIntro') },
       opts.mode,
     );
+    this.rig.onFollowEnd = () => this.onFollowChange?.(false);
     this.camera = this.rig.camera;
     this.controls = this.rig.controls;
     this.effects = new Effects(this.scene);
@@ -1047,6 +1052,8 @@ export class CityScene {
         this.rig.startIntro();
       } else if (!this.rig.following) {
         this.frameAll(false, this.snap?.status === 'delivered');
+      } else {
+        this.rig.startIntro(); // following: the intro is skipped but used up, or later reframes would stay blocked
       }
       if (this.snap) this.updateRoutes(this.snap);
     }).catch((err) => console.warn('tiles:', err));

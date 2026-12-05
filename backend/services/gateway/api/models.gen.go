@@ -498,11 +498,12 @@ func (e TrailGeoJsonType) Valid() bool {
 
 // Defines values for Vehicle.
 const (
-	Bicycle Vehicle = "bicycle"
-	Car     Vehicle = "car"
-	EBike   Vehicle = "e_bike"
-	OnFoot  Vehicle = "on_foot"
-	Scooter Vehicle = "scooter"
+	Bicycle    Vehicle = "bicycle"
+	Car        Vehicle = "car"
+	EBike      Vehicle = "e_bike"
+	Motorcycle Vehicle = "motorcycle"
+	OnFoot     Vehicle = "on_foot"
+	Scooter    Vehicle = "scooter"
 )
 
 // Valid indicates whether the value is a known member of the Vehicle enum.
@@ -513,6 +514,8 @@ func (e Vehicle) Valid() bool {
 	case Car:
 		return true
 	case EBike:
+		return true
+	case Motorcycle:
 		return true
 	case OnFoot:
 		return true

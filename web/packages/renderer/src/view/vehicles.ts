@@ -28,6 +28,8 @@ export function makeCourierModel(v: Vehicle): CourierModel {
       return bike('e_bike', new Bicycle({ electric: true }));
     case 'scooter':
       return scooter();
+    case 'motorcycle':
+      return motorcycle();
     case 'car':
       return car();
     case 'on_foot':
@@ -147,6 +149,83 @@ function scooter(): CourierModel {
       const k = Math.min(1, speedMs / 4);
       body.position.y = Math.sin(t * 46) * 0.012 * k;
       body.rotation.x = -0.025 * k;
+    },
+  };
+}
+
+/** A delivery motorcycle: a coral tank and fairing, a black seat, a rear rack for the parcel, and a rider leaning forward. Wheels spin, the engine shakes. */
+function motorcycle(): CourierModel {
+  const root = new THREE.Group();
+  const body = new THREE.Group(); // on the suspension: dips when braking, lifts when pulling away
+  root.add(body);
+  const R = 0.34;
+  const wheels = [wheel(R, 0.2), wheel(R, 0.2)];
+  wheels[0]!.position.set(0, R, -0.7);
+  wheels[1]!.position.set(0, R, 0.78);
+  root.add(...wheels);
+  const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+  const frame = partBox(0.22, 0.18, 0.9, DARK);
+  frame.position.set(0, 0.56, -0.1);
+  const tank = partBox(0.42, 0.26, 0.5, COLORS.coral);
+  tank.position.set(0, 0.86, 0.12);
+  const seat = partBox(0.34, 0.1, 0.55, DARK);
+  seat.position.set(0, 0.99, -0.42);
+  const fairing = partBox(0.4, 0.5, 0.36, COLORS.coral);
+  fairing.position.set(0, 0.76, 0.5);
+  fairing.rotation.x = -0.35;
+  const headlight = partBox(0.2, 0.14, 0.08, 0xfff6d8, LIGHT);
+  headlight.position.set(0, 0.98, 0.7);
+  const tail = partBox(0.26, 0.08, 0.06, COLORS.coral, TAIL);
+  tail.position.set(0, 0.86, -0.76);
+  const fork = partBar(0.05, DARK);
+  setBar(fork, v(0, R, 0.78), v(0, 1.02, 0.58));
+  const bar = partBox(0.62, 0.06, 0.06, DARK);
+  bar.position.set(0, 1.1, 0.56);
+  const exhaust = partBar(0.06, 0x8a929e);
+  setBar(exhaust, v(0.14, 0.32, -0.2), v(0.14, 0.52, -0.82));
+  body.add(frame, tank, seat, fairing, headlight, tail, fork, bar, exhaust);
+
+  // rider leaning forward: hip on the seat, shoulders low, hands on the bar
+  const hip = v(0, 1.06, -0.3);
+  const shoulder = v(0, 1.4, 0.1);
+  const torso = part(sharedGeo('torso', () => new THREE.CylinderGeometry(0.2, 0.17, 1, 10)), COLORS.shirt);
+  setBar(torso, hip, shoulder);
+  const head = makeHead();
+  head.position.set(0, 1.62, 0.22);
+  body.add(torso, head);
+  for (const side of [-1, 1]) {
+    const arm = partBar(0.06, COLORS.shirt);
+    setBar(arm, v(side * 0.2, 1.36, 0.14), v(side * 0.2, 1.1, 0.56));
+    const thigh = partBar(0.09, COLORS.pants);
+    setBar(thigh, v(side * 0.14, 1.04, -0.28), v(side * 0.16, 0.98, 0.08));
+    const shin = partBar(0.075, COLORS.pants);
+    setBar(shin, v(side * 0.16, 0.98, 0.08), v(side * 0.16, 0.46, 0.16));
+    body.add(arm, thigh, shin);
+  }
+
+  const parcel = makeCourierBox(0.7);
+  parcel.position.set(0, 1.08, -0.92);
+  body.add(parcel);
+
+  let t = 0;
+  return {
+    vehicle: 'motorcycle',
+    root,
+    parcel,
+    animate(speedMs, dt) {
+      if (speedMs <= 0) {
+        body.position.y = 0;
+        body.rotation.x = 0;
+        return;
+      }
+      t += dt;
+      const omega = speedMs / (R * COURIER_SCALE);
+      for (const w of wheels) w.rotation.x += omega * dt;
+      // the engine shakes at idle speed and the bike leans into the ride a touch
+      const k = Math.min(1, speedMs / 5);
+      body.position.y = Math.sin(t * 40) * 0.01 * k;
+      body.rotation.x = -0.02 * k;
     },
   };
 }
