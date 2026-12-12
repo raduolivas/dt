@@ -1,6 +1,6 @@
 module github.com/raduolivas/dt/backend/services/webhooks
 
-go 1.27.4
+go 1.27.5
 
 require github.com/raduolivas/dt/backend/pkg v0.0.0
 
