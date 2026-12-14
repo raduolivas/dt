@@ -1,6 +1,6 @@
 module github.com/raduolivas/dt/backend/tools/dtctl
 
-go 1.27.4
+go 1.27.5
 
 require (
 	connectrpc.com/connect/v2 v2.0.2
